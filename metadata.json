@@ -1,0 +1,6 @@
+{
+  "name": "분실물 보관·이관 관리 대장",
+  "description": "Firebase Firestore 기반 분실물 등록·반환 관리 및 보관 기한·이관 여부 계산기 (단일 HTML)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

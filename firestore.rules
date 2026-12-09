@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint: LostItem
+    function isValidLostItem(data) {
+      return data.keys().hasAll([
+          'itemName',
+          'category',
+          'foundLocation',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'itemName',
+          'category',
+          'foundLocation',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 100
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 50
+        && data.foundLocation is string && data.foundLocation.size() >= 1 && data.foundLocation.size() <= 120
+        && data.status in ['보관중', '반환 완료']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Action Helper: Mark Lost Item as Returned
+    function isMarkReturnedAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && existing().status == '보관중'
+        && incoming().status == '반환 완료'
+        && incoming().updatedAt == request.time;
+    }
+
+    match /lostItems/{itemId} {
+      allow get: if isValidId(itemId);
+
+      allow list: if true;
+
+      allow create: if isValidId(itemId)
+        && isValidLostItem(incoming())
+        && incoming().status == '보관중'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(itemId)
+        && isValidLostItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && isMarkReturnedAction();
+
+      allow delete: if isValidId(itemId);
+    }
+  }
+}

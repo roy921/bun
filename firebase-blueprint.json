@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "LostItem": {
+      "title": "LostItem",
+      "description": "A registered lost-and-found item stored in Firestore with custody status.",
+      "type": "object",
+      "properties": {
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "물품명 (Name of the found item)"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "분류 (Category of the found item)"
+        },
+        "foundLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "발견 장소 (Location where the item was found)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["보관중", "반환 완료"],
+          "description": "Custody status: starts as 보관중 and transitions to 반환 완료."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was last updated."
+        }
+      },
+      "required": [
+        "itemName",
+        "category",
+        "foundLocation",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/lostItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/LostItem"
+      },
+      "description": "Public lost-and-found ledger collection without user sign-in."
+    }
+  }
+}
